@@ -144,14 +144,15 @@ const Projects = () => {
     return (
         <section id="projects" className="py-20 sm:py-24 px-4 sm:px-6">
             <div className="max-w-6xl mx-auto">
-                <motion.div
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.05 }}
-                    variants={stagger}
-                >
+                <div>
                     {/* Section heading */}
-                    <motion.div variants={fadeUp} className="text-center mb-16">
+                    <motion.div
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: "some" }}
+                        variants={fadeUp}
+                        className="text-center mb-16"
+                    >
                         <motion.h2 className="text-4xl md:text-5xl font-bold mb-4">
                             Featured{' '}
                             <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
@@ -168,8 +169,11 @@ const Projects = () => {
                         {projects.map((project, i) => (
                             <motion.div
                                 key={project.title}
+                                initial="hidden"
+                                whileInView="visible"
+                                viewport={{ once: true, amount: "some" }}
                                 variants={fadeUp}
-                                custom={i}
+                                custom={i % 2}
                                 whileHover={{ y: -8, scale: 1.015 }}
                                 className="group rounded-2xl overflow-hidden shadow-xl flex flex-col"
                                 style={{ background: 'linear-gradient(145deg, #1a1f35 0%, #141827 100%)', border: '1px solid rgba(255,255,255,0.07)' }}
@@ -320,7 +324,7 @@ const Projects = () => {
                             </motion.div>
                         ))}
                     </div>
-                </motion.div>
+                </div>
             </div>
         </section>
     );

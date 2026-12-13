@@ -94,8 +94,8 @@ const Contact = () => {
                     <motion.div
                         initial={{ opacity: 0, x: -20 }}
                         whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="backdrop-blur-xl bg-white/50 dark:bg-slate-900/50 rounded-3xl p-6 sm:p-8 border border-slate-200/50 dark:border-slate-800/50 shadow-xl"
+                        viewport={{ once: true, amount: "some" }}
+                        className="backdrop-blur-sm bg-white/75 dark:bg-slate-900/75 rounded-3xl p-6 sm:p-8 border border-slate-200/50 dark:border-slate-800/50 shadow-xl"
                     >
                         <h3 className="text-2xl font-bold mb-6">Let&apos;s Connect</h3>
                         <div className="space-y-4">
@@ -131,8 +131,8 @@ const Contact = () => {
                         noValidate
                         initial={{ opacity: 0, x: 20 }}
                         whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        className="backdrop-blur-xl bg-white/50 dark:bg-slate-900/50 rounded-3xl p-6 sm:p-8 border border-slate-200/50 dark:border-slate-800/50 shadow-xl space-y-4"
+                        viewport={{ once: true, amount: "some" }}
+                        className="backdrop-blur-sm bg-white/75 dark:bg-slate-900/75 rounded-3xl p-6 sm:p-8 border border-slate-200/50 dark:border-slate-800/50 shadow-xl space-y-4"
                     >
                         {/* Name */}
                         <div>

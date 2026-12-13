@@ -1,9 +1,10 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { Github, Linkedin, Mail, Moon, Sun, Menu, X, Code, Database, Smartphone, Terminal, Calendar, Server, Layers, Cpu } from 'lucide-react';
+import { Github, Linkedin, Mail, Moon, Sun, Menu, X, Calendar } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
+import Skills from '../components/sections/skills';
 import Resume from '../components/sections/resume';
 import ProjectsSection from '../components/sections/projects';
 import Contact from '../components/sections/contact';
@@ -21,6 +22,7 @@ const Portfolio = () => {
 
   useEffect(() => {
     setMounted(true);
+    if (!window.matchMedia('(pointer: fine)').matches) return;
     const handleMouseMove = (e: MouseEvent) => {
       cursorX.set(e.clientX - 192);
       cursorY.set(e.clientY - 192);
@@ -35,16 +37,31 @@ const Portfolio = () => {
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 text-slate-900 dark:text-slate-100 transition-colors duration-500">
+    <div className="min-h-screen overflow-x-clip bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 text-slate-900 dark:text-slate-100 transition-colors duration-500">
       
-      {/* Animated Background */}
+      {/* Lightweight Radial Glow Background (zero blur-filter cost) */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="hidden md:block absolute w-96 h-96 bg-gradient-to-r from-blue-500/30 to-purple-500/30 rounded-full blur-3xl"
-          style={{ x: smoothX, y: smoothY }}
+          className="hidden md:block absolute w-96 h-96 rounded-full"
+          style={{
+            x: smoothX,
+            y: smoothY,
+            willChange: 'transform',
+            background: 'radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(59, 130, 246, 0.1) 40%, transparent 70%)',
+          }}
         />
-        <div className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-20 left-20 w-96 h-96 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+        <div
+          className="absolute top-10 right-10 w-96 h-96 rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, rgba(59, 130, 246, 0.08) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          className="absolute bottom-10 left-10 w-96 h-96 rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(168, 85, 247, 0.18) 0%, rgba(236, 72, 153, 0.08) 45%, transparent 72%)',
+          }}
+        />
       </div>
 
       <Navigation theme={currentTheme} toggleTheme={toggleTheme} />
@@ -68,7 +85,7 @@ const Navigation = ({ theme, toggleTheme }: { theme: string; toggleTheme: () => 
     <motion.nav
       initial={{ y: -100 }}
       animate={{ y: 0 }}
-      className="fixed top-0 w-full backdrop-blur-lg bg-white/70 dark:bg-slate-900/70 border-b border-slate-200/50 dark:border-slate-800/50 z-50"
+      className="fixed top-0 w-full backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/50 dark:border-slate-800/50 z-50"
     >
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
         <motion.a
@@ -152,12 +169,17 @@ const Navigation = ({ theme, toggleTheme }: { theme: string; toggleTheme: () => 
 
 // Hero Component
 const Hero = () => {
-  const { scrollYProgress } = useScroll();
-  const opacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.2], [1, 0.8]);
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const opacity = useTransform(scrollYProgress, [0.35, 1], [1, 0]);
+  const scale = useTransform(scrollYProgress, [0.35, 1], [1, 0.9]);
 
   return (
     <motion.section
+      ref={heroRef}
       style={{ opacity, scale }}
       className="relative min-h-screen flex items-center justify-center px-6 pt-20"
     >
@@ -220,11 +242,11 @@ const About = () => {
   return (
     <section id="about" className="py-20 px-6">
       <div className="max-w-4xl mx-auto">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={variants}>
+        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: "some" }} variants={variants}>
           <motion.h2 variants={itemVariants} className="text-4xl md:text-5xl font-bold mb-8 text-center">
             About <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Me</span>
           </motion.h2>
-          <motion.div variants={itemVariants} className="backdrop-blur-xl bg-white/50 dark:bg-slate-900/50 rounded-3xl p-8 md:p-12 border border-slate-200/50 dark:border-slate-800/50 shadow-2xl">
+          <motion.div variants={itemVariants} className="backdrop-blur-sm bg-white/75 dark:bg-slate-900/75 rounded-3xl p-8 md:p-12 border border-slate-200/50 dark:border-slate-800/50 shadow-2xl">
             <p className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
               I&apos;m a passionate Software Developer with expertise in building modern web applications and Android solutions. With a strong foundation in both frontend and backend technologies, I create seamless digital experiences that solve real-world problems.
             </p>
@@ -238,76 +260,7 @@ const About = () => {
   );
 };
 
-// Skills Component
-const Skills = () => {
-  const skills = [
-    { name: 'HTML & CSS', icon: Code, level: 90, color: 'from-orange-500 to-red-500' },
-    { name: 'JavaScript', icon: Code, level: 85, color: 'from-yellow-500 to-orange-500' },
-    { name: 'Tailwind CSS', icon: Code, level: 88, color: 'from-cyan-500 to-blue-500' },
-    { name: 'Next.js', icon: Code, level: 80, color: 'from-slate-800 to-slate-900' },
-    { name: 'Node.js', icon: Terminal, level: 82, color: 'from-green-500 to-emerald-500' },
-    { name: 'Express.js', icon: Terminal, level: 80, color: 'from-gray-500 to-slate-500' },
-    { name: 'MySQL', icon: Database, level: 75, color: 'from-blue-500 to-indigo-500' },
-    { name: 'PostgreSQL', icon: Database, level: 75, color: 'from-blue-400 to-blue-600' },
-    { name: 'Android (Java)', icon: Smartphone, level: 78, color: 'from-green-600 to-green-500' },
-    { name: 'Kotlin', icon: Smartphone, level: 75, color: 'from-purple-500 to-orange-500' },
-    { name: 'Git & GitHub', icon: Github, level: 85, color: 'from-purple-500 to-pink-500' },
-    { name: 'DBMS', icon: Database, level: 80, color: 'from-teal-500 to-teal-700' },
-    { name: 'Computer Networks (CN)', icon: Server, level: 75, color: 'from-blue-500 to-cyan-500' },
-    { name: 'OOP', icon: Layers, level: 85, color: 'from-indigo-500 to-purple-500' },
-    { name: 'Operating Systems (OS)', icon: Cpu, level: 80, color: 'from-gray-600 to-gray-800' },
-    { name: 'Compiler Design (CD)', icon: Terminal, level: 70, color: 'from-red-500 to-pink-500' },
-    { name: 'DSA', icon: Code, level: 85, color: 'from-orange-500 to-yellow-500' },
-  ];
-
-  return (
-    <section id="skills" className="py-20 px-6">
-      <div className="max-w-6xl mx-auto">
-        <motion.h2 initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold mb-16 text-center">
-          Technical <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Skills</span>
-        </motion.h2>
-        <div className="grid md:grid-cols-2 gap-6">
-          {skills.map((skill, i) => {
-            const Icon = skill.icon;
-            return (
-              <motion.div
-                key={skill.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                whileHover={{ scale: 1.02, y: -5 }}
-                className="backdrop-blur-xl bg-white/50 dark:bg-slate-900/50 rounded-2xl p-6 border border-slate-200/50 dark:border-slate-800/50 shadow-xl"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-3 rounded-xl bg-gradient-to-r ${skill.color}`}>
-                      <Icon className="w-6 h-6 text-white" />
-                    </div>
-                    <span className="font-semibold text-lg">{skill.name}</span>
-                  </div>
-                  <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                    {skill.level}%
-                  </span>
-                </div>
-                <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3 overflow-hidden">
-                  <motion.div
-                    className={`h-full bg-gradient-to-r ${skill.color} rounded-full`}
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${skill.level}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1, delay: i * 0.1 }}
-                  />
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  );
-};
-
+// Skills component is imported from sections/skills.tsx
 // Projects component is now imported from sections/projects.tsx
 
 // Experience Component
@@ -332,8 +285,8 @@ const Experience = () => {
               key={i}
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.2 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ delay: i * 0.12 }}
               className="relative pl-20 pb-12 last:pb-0"
             >
               <motion.div
@@ -341,7 +294,7 @@ const Experience = () => {
                 whileInView={{ scale: [0, 1.2, 1] }}
                 viewport={{ once: true }}
               />
-              <motion.div className="backdrop-blur-xl bg-white/50 dark:bg-slate-900/50 rounded-2xl p-6 border border-slate-200/50 dark:border-slate-800/50 shadow-xl" whileHover={{ x: 10, scale: 1.02 }}>
+              <motion.div className="backdrop-blur-sm bg-white/75 dark:bg-slate-900/75 rounded-2xl p-6 border border-slate-200/50 dark:border-slate-800/50 shadow-xl" whileHover={{ x: 10, scale: 1.02 }}>
                 <div className="flex items-center gap-3 mb-3">
                   <Calendar className="w-5 h-5 text-blue-600" />
                   <span className="text-blue-600 dark:text-blue-400 font-semibold">{item.year}</span>
