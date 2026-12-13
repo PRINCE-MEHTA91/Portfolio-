@@ -21,7 +21,7 @@ const About = () => {
                     </motion.h2>
                     <motion.div variants={itemVariants} className="backdrop-blur-xl bg-white/50 dark:bg-slate-900/50 rounded-3xl p-8 md:p-12 border border-slate-200/50 dark:border-slate-800/50 shadow-2xl">
                         <p className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
-                            I'm a passionate Software Developer with expertise in building modern web applications and Android solutions. With a strong foundation in both frontend and backend technologies, I create seamless digital experiences that solve real-world problems.
+                            I&apos;m a passionate Software Developer with expertise in building modern web applications and Android solutions. With a strong foundation in both frontend and backend technologies, I create seamless digital experiences that solve real-world problems.
                         </p>
                         <p className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
                             My journey in software development has led me to master technologies like Node.js, Express.js, and Android development, always staying current with industry best practices.

@@ -1,61 +1,53 @@
 "use client";
 import React, { useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
-import { Github, Linkedin, Mail, ExternalLink, Moon, Sun, Code, Database, Smartphone, Terminal, Calendar } from 'lucide-react';
+import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
+import { Github, Linkedin, Mail, Moon, Sun, Menu, X, Code, Database, Smartphone, Terminal, Calendar, Server, Layers, Cpu } from 'lucide-react';
+import Image from 'next/image';
+import { useTheme } from 'next-themes';
 import Resume from '../components/sections/resume';
 import ProjectsSection from '../components/sections/projects';
 import Contact from '../components/sections/contact';
 
+const NAV_ITEMS = ['About', 'Skills', 'Projects', 'Experience', 'Resume', 'Contact'] as const;
+
 const Portfolio = () => {
-  const [theme, setTheme] = useState('dark');
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  const cursorX = useMotionValue(-400);
+  const cursorY = useMotionValue(-400);
+  const smoothX = useSpring(cursorX, { damping: 30, stiffness: 200 });
+  const smoothY = useSpring(cursorY, { damping: 30, stiffness: 200 });
 
   useEffect(() => {
+    setMounted(true);
     const handleMouseMove = (e: MouseEvent) => {
-
-      setMousePosition({ x: e.clientX, y: e.clientY });
+      cursorX.set(e.clientX - 192);
+      cursorY.set(e.clientY - 192);
     };
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  }, [cursorX, cursorY]);
 
+  const currentTheme = mounted ? (resolvedTheme ?? 'dark') : 'dark';
   const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    if (newTheme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    setTheme(currentTheme === 'dark' ? 'light' : 'dark');
   };
 
-  useEffect(() => {
-   
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [theme]);
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 text-slate-900 dark:text-slate-100 transition-colors duration-500">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 text-slate-900 dark:text-slate-100 transition-colors duration-500">
       
       {/* Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute w-96 h-96 bg-gradient-to-r from-blue-500/30 to-purple-500/30 rounded-full blur-3xl"
-          animate={{
-            x: mousePosition.x - 192,
-            y: mousePosition.y - 192,
-          }}
-          transition={{ type: 'spring', damping: 30, stiffness: 200 }}
+          className="hidden md:block absolute w-96 h-96 bg-gradient-to-r from-blue-500/30 to-purple-500/30 rounded-full blur-3xl"
+          style={{ x: smoothX, y: smoothY }}
         />
         <div className="absolute top-20 right-20 w-96 h-96 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 rounded-full blur-3xl animate-pulse" />
         <div className="absolute bottom-20 left-20 w-96 h-96 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
       </div>
 
-      <Navigation theme={theme} toggleTheme={toggleTheme} />
+      <Navigation theme={currentTheme} toggleTheme={toggleTheme} />
       <Hero />
       <About />
       <Skills />
@@ -69,54 +61,94 @@ const Portfolio = () => {
 };
 
 // Navigation Component
-const Navigation = ({ theme, toggleTheme }: { theme: string, toggleTheme: () => void }) => (
-  <motion.nav
-    initial={{ y: -100 }}
-    animate={{ y: 0 }}
-    className="fixed top-0 w-full backdrop-blur-lg bg-white/70 dark:bg-slate-900/70 border-b border-slate-200/50 dark:border-slate-800/50 z-50"
-  >
-    <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-      <motion.h1
-        className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
-        whileHover={{ scale: 1.05 }}
-      >
-        <span>P</span>
-      </motion.h1>
-      <div className="flex items-center gap-6">
-        <nav className="hidden md:flex gap-6">
-          {['About', 'Skills', 'Projects', 'Experience', 'Resume', 'Contact'].map((item) => (
-            <motion.a
-              key={item}
-              href={`#${item.toLowerCase()}`}
-              className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              whileHover={{ y: -2 }}
-            >
-              {item}
-            </motion.a>
-          ))}
-        </nav>
-        <motion.button
-          onClick={toggleTheme}
-          className="p-2 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
-          whileHover={{ scale: 1.1, rotate: 180 }}
-          whileTap={{ scale: 0.9 }}
+const Navigation = ({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      className="fixed top-0 w-full backdrop-blur-lg bg-white/70 dark:bg-slate-900/70 border-b border-slate-200/50 dark:border-slate-800/50 z-50"
+    >
+      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <motion.a
+          href="#"
+          className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+          whileHover={{ scale: 1.05 }}
         >
-          <AnimatePresence mode="wait">
-            {theme === 'dark' ? (
-              <motion.div key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
-                <Sun className="w-5 h-5" />
-              </motion.div>
-            ) : (
-              <motion.div key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}>
-                <Moon className="w-5 h-5" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.button>
+          <span>P</span>
+        </motion.a>
+        <div className="flex items-center gap-3 md:gap-6">
+          <div className="hidden md:flex gap-6">
+            {NAV_ITEMS.map((item) => (
+              <motion.a
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                whileHover={{ y: -2 }}
+              >
+                {item}
+              </motion.a>
+            ))}
+          </div>
+          <motion.button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle theme"
+            className="p-2 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
+            whileHover={{ scale: 1.1, rotate: 180 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <AnimatePresence mode="wait">
+              {theme === 'dark' ? (
+                <motion.div key="sun" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
+                  <Sun className="w-5 h-5" />
+                </motion.div>
+              ) : (
+                <motion.div key="moon" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }}>
+                  <Moon className="w-5 h-5" />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            className="md:hidden p-2 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
-    </div>
-  </motion.nav>
-);
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="md:hidden overflow-hidden border-t border-slate-200/50 dark:border-slate-800/50 bg-white/90 dark:bg-slate-900/95 backdrop-blur-xl"
+          >
+            <div className="px-6 py-4 flex flex-col gap-3">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item}
+                  href={`#${item.toLowerCase()}`}
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors"
+                >
+                  {item}
+                </a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.nav>
+  );
+};
 
 // Hero Component
 const Hero = () => {
@@ -137,7 +169,7 @@ const Hero = () => {
                 className="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center"
                 whileHover={{ scale: 1.05 }}
               >
-                <img src="/me.jpg" alt="Profile" className="w-full h-full object-cover" />
+                <Image src="/me.jpg" alt="Prince Kumar" width={192} height={192} className="w-full h-full object-cover" priority />
               </motion.div>
               <motion.div
                 className="absolute inset-0 rounded-full border-2 border-blue-500"
@@ -147,7 +179,7 @@ const Hero = () => {
             </div>
           </motion.div>
           <motion.h2 className="text-xl md:text-2xl font-semibold text-blue-600 dark:text-blue-400 mb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-            Hello, I'm
+            Hello, I&apos;m
           </motion.h2>
           <motion.h1
             className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent"
@@ -194,7 +226,7 @@ const About = () => {
           </motion.h2>
           <motion.div variants={itemVariants} className="backdrop-blur-xl bg-white/50 dark:bg-slate-900/50 rounded-3xl p-8 md:p-12 border border-slate-200/50 dark:border-slate-800/50 shadow-2xl">
             <p className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6">
-              I'm a passionate Software Developer with expertise in building modern web applications and Android solutions. With a strong foundation in both frontend and backend technologies, I create seamless digital experiences that solve real-world problems.
+              I&apos;m a passionate Software Developer with expertise in building modern web applications and Android solutions. With a strong foundation in both frontend and backend technologies, I create seamless digital experiences that solve real-world problems.
             </p>
             <p className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed">
               My journey in software development has led me to master technologies like Node.js, Express.js, and Android development, always staying current with industry best practices.
@@ -212,11 +244,20 @@ const Skills = () => {
     { name: 'HTML & CSS', icon: Code, level: 90, color: 'from-orange-500 to-red-500' },
     { name: 'JavaScript', icon: Code, level: 85, color: 'from-yellow-500 to-orange-500' },
     { name: 'Tailwind CSS', icon: Code, level: 88, color: 'from-cyan-500 to-blue-500' },
+    { name: 'Next.js', icon: Code, level: 80, color: 'from-slate-800 to-slate-900' },
     { name: 'Node.js', icon: Terminal, level: 82, color: 'from-green-500 to-emerald-500' },
     { name: 'Express.js', icon: Terminal, level: 80, color: 'from-gray-500 to-slate-500' },
     { name: 'MySQL', icon: Database, level: 75, color: 'from-blue-500 to-indigo-500' },
+    { name: 'PostgreSQL', icon: Database, level: 75, color: 'from-blue-400 to-blue-600' },
     { name: 'Android (Java)', icon: Smartphone, level: 78, color: 'from-green-600 to-green-500' },
+    { name: 'Kotlin', icon: Smartphone, level: 75, color: 'from-purple-500 to-orange-500' },
     { name: 'Git & GitHub', icon: Github, level: 85, color: 'from-purple-500 to-pink-500' },
+    { name: 'DBMS', icon: Database, level: 80, color: 'from-teal-500 to-teal-700' },
+    { name: 'Computer Networks (CN)', icon: Server, level: 75, color: 'from-blue-500 to-cyan-500' },
+    { name: 'OOP', icon: Layers, level: 85, color: 'from-indigo-500 to-purple-500' },
+    { name: 'Operating Systems (OS)', icon: Cpu, level: 80, color: 'from-gray-600 to-gray-800' },
+    { name: 'Compiler Design (CD)', icon: Terminal, level: 70, color: 'from-red-500 to-pink-500' },
+    { name: 'DSA', icon: Code, level: 85, color: 'from-orange-500 to-yellow-500' },
   ];
 
   return (
@@ -332,13 +373,17 @@ const Footer = () => (
           </p>
         </div>
         <div className="flex gap-4">
-                    {[            { icon: Github, href: 'https://github.com/PRINCE-MEHTA91' },   
-                                  { icon: Linkedin, href: 'https://www.linkedin.com/in/prince-kumar001?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app' },  
-                                  { icon: Mail, href: 'mailto:princekumar01zc@gmail.com' },         
-                                       ].map(({ icon: Icon, href }, i) => (
+          {[
+            { label: 'GitHub', icon: Github, href: 'https://github.com/PRINCE-MEHTA91' },
+            { label: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/prince-kumar001?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app' },
+            { label: 'Email', icon: Mail, href: 'mailto:princekumar01zc@gmail.com' },
+          ].map(({ label, icon: Icon, href }) => (
             <motion.a
-              key={i}
+              key={label}
               href={href}
+              target={href.startsWith('http') ? '_blank' : undefined}
+              rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+              aria-label={label}
               className="p-3 rounded-full bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 transition-colors"
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.9 }}

@@ -1,6 +1,7 @@
 "use client";
 import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import Image from 'next/image';
 
 const Hero = () => {
     const { scrollYProgress } = useScroll();
@@ -20,7 +21,7 @@ const Hero = () => {
                                 className="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center"
                                 whileHover={{ scale: 1.05 }}
                             >
-                                <img src="/me.jpg" alt="Profile" className="w-full h-full object-cover" />
+                                <Image src="/me.jpg" alt="Profile" width={192} height={192} className="w-full h-full object-cover" priority />
                             </motion.div>
                             <motion.div
                                 className="absolute inset-0 rounded-full border-2 border-blue-500"
@@ -30,7 +31,7 @@ const Hero = () => {
                         </div>
                     </motion.div>
                     <motion.h2 className="text-xl md:text-2xl font-semibold text-blue-600 dark:text-blue-400 mb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-                        Hello, I'm
+                        Hello, I&apos;m
                     </motion.h2>
                     <motion.h1
                         className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent"

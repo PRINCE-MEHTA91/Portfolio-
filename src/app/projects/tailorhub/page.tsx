@@ -225,7 +225,7 @@ export default function TailorHubPage() {
       {/* ── HERO ── */}
       <motion.section
         style={{ opacity: headerOpacity, scale: headerScale }}
-        className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 pt-20 pb-12 overflow-hidden"
+        className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-24 sm:pt-20 pb-12 overflow-hidden"
       >
         {/* Radial glow bg */}
         <div className="absolute inset-0 pointer-events-none">
@@ -255,7 +255,7 @@ export default function TailorHubPage() {
           {/* Title */}
           <motion.h1
             variants={fadeUp}
-            className="text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-none"
+            className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black mb-6 leading-none"
           >
             <span className="bg-gradient-to-r from-violet-400 via-indigo-400 to-cyan-400 bg-clip-text text-transparent">
               TailorHub
@@ -283,7 +283,7 @@ export default function TailorHubPage() {
           {/* CTA buttons */}
           <motion.div variants={fadeUp} className="flex flex-wrap gap-4 justify-center mb-14">
             <motion.a
-              href="https://github.com/PRINCE-MEHTA91"
+              href="https://github.com/PRINCE-MEHTA91/TailorHub_Web"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 transition-shadow"
@@ -291,6 +291,16 @@ export default function TailorHubPage() {
               whileTap={{ scale: 0.97 }}
             >
               <Github className="w-5 h-5" /> View on GitHub
+            </motion.a>
+            <motion.a
+              href="https://tailor-hub-web-client.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-7 py-3.5 rounded-full backdrop-blur-lg bg-white/10 border border-white/20 text-white font-semibold hover:bg-white/15 transition-all"
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+            >
+              <ExternalLink className="w-4 h-4" /> Live Demo
             </motion.a>
             <motion.a
               href="#features"
@@ -742,14 +752,14 @@ export default function TailorHubPage() {
               </p>
               <div className="flex flex-wrap gap-4 justify-center">
                 <motion.a
-                  href="https://github.com/PRINCE-MEHTA91"
+                  href="https://github.com/PRINCE-MEHTA91/TailorHub_Web"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold shadow-lg shadow-violet-500/30"
                   whileHover={{ scale: 1.05, y: -2 }}
                   whileTap={{ scale: 0.97 }}
                 >
-                  <Github className="w-5 h-5" /> GitHub Profile
+                  <Github className="w-5 h-5" /> GitHub Repo
                 </motion.a>
                 <Link href="/#contact">
                   <motion.span
