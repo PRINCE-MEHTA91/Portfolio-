@@ -263,45 +263,104 @@ const About = () => {
 // Skills component is imported from sections/skills.tsx
 // Projects component is now imported from sections/projects.tsx
 
+interface ExperienceItem {
+  year: string;
+  title: string;
+  company: string;
+  description: string;
+  bullets?: string[];
+  tech?: string[];
+}
+
 // Experience Component
 const Experience = () => {
-  const experience = [
+  const experience: ExperienceItem[] = [
+    {
+      year: '2026 · Approx. 1 Month',
+      title: 'Backend Developer Intern',
+      company: 'PearlThoughts · Backend Development & REST API Engineering',
+      description:
+        'Worked as a Backend Developer Intern focusing on backend development and REST API engineering. Contributed to modular server-side features, relational database operations, and secure API workflows while collaborating with team members to deliver clean, maintainable backend code.',
+      bullets: [
+        'Developed and maintained modular backend functionality, API routing, controllers, middleware, and business logic using Node.js, Express.js, NestJS, and TypeScript.',
+        'Designed and implemented RESTful APIs with structured request and response handling, input validation, and standardized error handling.',
+        'Implemented JWT-based authentication and role-based authorization across protected backend endpoints.',
+        'Integrated relational database operations and SQL queries using PostgreSQL and TypeORM.',
+        'Tested and debugged APIs with Postman while collaborating with team members through Git and GitHub.',
+      ],
+      tech: [
+        'Node.js',
+        'JavaScript',
+        'TypeScript',
+        'Express.js',
+        'NestJS',
+        'REST APIs',
+        'JWT',
+        'PostgreSQL',
+        'SQL',
+        'TypeORM',
+        'Postman',
+        'Git',
+        'GitHub',
+      ],
+    },
     { year: '2023 - 2027', title: 'B.Tech Computer Science & Engineering', company: 'University', description: 'Currently pursuing Bachelor of Technology in Computer Science and Engineering with focus on full-stack development, Android applications, and database management.' },
-     { year: '2025', title: 'Academic Projects', company: 'Personal & University Projects', description: 'Built multiple full-stack web applications and Android apps using Node.js, Express.js, MySQL, and Java to strengthen practical development skills.' },
+    { year: '2025', title: 'Academic Projects', company: 'Personal & University Projects', description: 'Built multiple full-stack web applications and Android apps using Node.js, Express.js, MySQL, and Java to strengthen practical development skills.' },
     { year: '2026', title: 'Looking for Opportunities', company: 'Open to Internships & Jobs', description: 'Actively seeking internship and full-time opportunities in software development, web development, and Android development roles to apply my technical skills.' },
-
   ];
 
   return (
-    <section id="experience" className="py-20 px-6">
+    <section id="experience" className="py-20 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
-        <motion.h2 initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-4xl md:text-5xl font-bold mb-16 text-center">
+        <motion.h2 initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: "some" }} className="text-4xl md:text-5xl font-bold mb-16 text-center">
           Experience & <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Education</span>
         </motion.h2>
         <div className="relative">
-          <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-500 to-purple-500" />
+          <div className="absolute left-5 sm:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-500 to-purple-500" />
           {experience.map((item, i) => (
             <motion.div
-              key={i}
+              key={`${item.title}-${item.year}`}
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: "some" }}
               transition={{ delay: i * 0.12 }}
-              className="relative pl-20 pb-12 last:pb-0"
+              className="relative pl-14 sm:pl-20 pb-12 last:pb-0"
             >
               <motion.div
-                className="absolute left-6 w-5 h-5 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full border-4 border-white dark:border-slate-950"
+                className="absolute left-3 sm:left-6 w-5 h-5 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full border-4 border-white dark:border-slate-950"
                 whileInView={{ scale: [0, 1.2, 1] }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: "some" }}
               />
-              <motion.div className="backdrop-blur-sm bg-white/75 dark:bg-slate-900/75 rounded-2xl p-6 border border-slate-200/50 dark:border-slate-800/50 shadow-xl" whileHover={{ x: 10, scale: 1.02 }}>
+              <motion.div className="backdrop-blur-sm bg-white/75 dark:bg-slate-900/75 rounded-2xl p-5 sm:p-6 border border-slate-200/50 dark:border-slate-800/50 shadow-xl" whileHover={{ x: 10, scale: 1.02 }}>
                 <div className="flex items-center gap-3 mb-3">
-                  <Calendar className="w-5 h-5 text-blue-600" />
+                  <Calendar className="w-5 h-5 text-blue-600 flex-shrink-0" />
                   <span className="text-blue-600 dark:text-blue-400 font-semibold">{item.year}</span>
                 </div>
                 <h3 className="text-xl font-bold mb-1">{item.title}</h3>
                 <p className="text-slate-600 dark:text-slate-400 font-medium mb-3">{item.company}</p>
-                <p className="text-slate-600 dark:text-slate-400">{item.description}</p>
+                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{item.description}</p>
+                {item.bullets && (
+                  <ul className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                    {item.bullets.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-2.5 leading-relaxed">
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {item.tech && (
+                  <div className="flex flex-wrap gap-2 mt-5">
+                    {item.tech.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 dark:bg-white/10 text-blue-700 dark:text-slate-200 border border-blue-500/20 dark:border-white/15"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </motion.div>
             </motion.div>
           ))}
