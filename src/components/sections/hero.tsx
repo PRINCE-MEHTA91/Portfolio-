@@ -21,7 +21,7 @@ const Hero = () => {
                                 className="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center"
                                 whileHover={{ scale: 1.05 }}
                             >
-                                <Image src="/me.jpg" alt="Profile" width={192} height={192} className="w-full h-full object-cover" priority />
+                                <Image src="/my image.jpeg" alt="Profile" width={192} height={192} className="w-full h-full object-cover" priority />
                             </motion.div>
                             <motion.div
                                 className="absolute inset-0 rounded-full border-2 border-blue-500"
