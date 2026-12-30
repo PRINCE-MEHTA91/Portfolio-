@@ -135,11 +135,6 @@ const fadeUp = {
     visible: (i = 0) => ({ opacity: 1, y: 0, transition: { delay: i * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] } }),
 };
 
-const stagger = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.1 } },
-};
-
 const Projects = () => {
     return (
         <section id="projects" className="py-20 sm:py-24 px-4 sm:px-6">

@@ -16,26 +16,6 @@ const config: Config = {
         "2xl": "1400px",
       },
     },
-    extend: {
-      keyframes: {
-        aurora: {
-          from: {
-            backgroundPosition: "50% 50%, 50% 50%",
-          },
-          to: {
-            backgroundPosition: "350% 50%, 350% 50%",
-          },
-        },
-        "caret-blink": {
-          "0%,70%,100%": { opacity: "1" },
-          "20%,50%": { opacity: "0" },
-        },
-      },
-      animation: {
-        aurora: "aurora 60s linear infinite",
-        "caret-blink": "caret-blink 1.25s ease-out infinite",
-      },
-    },
   },
 };
 

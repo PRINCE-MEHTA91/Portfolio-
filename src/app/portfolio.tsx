@@ -9,6 +9,8 @@ import LeetCode from '../components/sections/leetcode';
 import Resume from '../components/sections/resume';
 import ProjectsSection from '../components/sections/projects';
 import Contact from '../components/sections/contact';
+import WinterSnow from '../components/effects/winter-snow';
+import { LiquidShapeStroke, LiquidTextStroke } from '../components/effects/liquid-stroke';
 
 const NAV_ITEMS = ['About', 'Skills', 'LeetCode', 'Projects', 'Experience', 'Resume', 'Contact'] as const;
 const CODOLIO_URL = 'https://codolio.com/profile/Princemehta';
@@ -76,6 +78,7 @@ const Portfolio = () => {
       <Resume />
       <Contact />
       <Footer />
+      <WinterSnow theme={currentTheme} />
     </div>
   );
 };
@@ -190,64 +193,419 @@ const Navigation = ({ theme, toggleTheme }: { theme: string; toggleTheme: () => 
   );
 };
 
+// Deterministic floating particles for Hero (hydration-safe, zero Math.random)
+const HERO_PARTICLES = [
+  { left: '10%', top: '22%', size: 4, duration: 7.2, delay: 0.2, driftX: 10 },
+  { left: '18%', top: '68%', size: 3, duration: 8.6, delay: 1.1, driftX: -8 },
+  { left: '26%', top: '34%', size: 5, duration: 9.4, delay: 0.6, driftX: 12 },
+  { left: '34%', top: '78%', size: 3, duration: 7.8, delay: 2.0, driftX: -10 },
+  { left: '44%', top: '16%', size: 4, duration: 10.2, delay: 1.4, driftX: 8 },
+  { left: '56%', top: '82%', size: 4, duration: 8.4, delay: 0.8, driftX: -12 },
+  { left: '66%', top: '20%', size: 3, duration: 9.1, delay: 1.8, driftX: 10 },
+  { left: '74%', top: '62%', size: 5, duration: 8.0, delay: 0.4, driftX: -9 },
+  { left: '82%', top: '30%', size: 4, duration: 9.8, delay: 1.5, driftX: 11 },
+  { left: '90%', top: '72%', size: 3, duration: 7.5, delay: 0.9, driftX: -7 },
+  { left: '14%', top: '48%', size: 3, duration: 10.5, delay: 2.3, driftX: 9 },
+  { left: '86%', top: '46%', size: 4, duration: 8.8, delay: 1.2, driftX: -11 },
+] as const;
+
+const HERO_NAME_WORDS = ['Prince', 'Kumar'] as const;
+
 // Hero Component
 const Hero = () => {
   const heroRef = useRef<HTMLElement>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [canHoverPointer, setCanHoverPointer] = useState(false);
+
+  // Scroll-linked parallax layers
   const { scrollYProgress } = useScroll({
     target: heroRef,
-    offset: ["start start", "end start"],
+    offset: ['start start', 'end start'],
   });
-  const opacity = useTransform(scrollYProgress, [0.35, 1], [1, 0]);
-  const scale = useTransform(scrollYProgress, [0.35, 1], [1, 0.9]);
+  const bgParallaxY = useTransform(scrollYProgress, [0, 1], [0, 110]);
+  const avatarParallaxY = useTransform(scrollYProgress, [0, 1], [0, -45]);
+  const avatarScale = useTransform(scrollYProgress, [0, 0.85], [1, 0.9]);
+  const textParallaxY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const textOpacity = useTransform(scrollYProgress, [0.15, 0.88], [1, 0]);
+  const ctaParallaxY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const ctaOpacity = useTransform(scrollYProgress, [0.22, 0.85], [1, 0]);
+
+  // Zero-rerender mouse-following glow
+  const glowX = useMotionValue(-300);
+  const glowY = useMotionValue(-300);
+  const smoothGlowX = useSpring(glowX, { damping: 28, stiffness: 160, mass: 0.6 });
+  const smoothGlowY = useSpring(glowY, { damping: 28, stiffness: 160, mass: 0.6 });
+
+  // Zero-rerender 3D tilt on profile image
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const smoothRotateX = useSpring(rawRotateX, { stiffness: 220, damping: 22 });
+  const smoothRotateY = useSpring(rawRotateY, { stiffness: 220, damping: 22 });
+
+  useEffect(() => {
+    setCanHoverPointer(window.matchMedia('(pointer: fine)').matches);
+  }, []);
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (!canHoverPointer || prefersReducedMotion) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    glowX.set(e.clientX - rect.left - 220);
+    glowY.set(e.clientY - rect.top - 220);
+  };
+
+  const handleHeroMouseLeave = () => {
+    rawRotateX.set(0);
+    rawRotateY.set(0);
+  };
+
+  const handleAvatarMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!canHoverPointer || prefersReducedMotion) return;
+    const el = avatarRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    rawRotateX.set(-y * 16);
+    rawRotateY.set(x * 16);
+  };
+
+  const handleAvatarMouseLeave = () => {
+    rawRotateX.set(0);
+    rawRotateY.set(0);
+  };
+
+  const heroEase = [0.22, 1, 0.36, 1] as const;
 
   return (
-    <motion.section
+    <section
       ref={heroRef}
-      style={{ opacity, scale }}
-      className="relative min-h-screen flex items-center justify-center px-6 pt-20"
+      onMouseMove={handleHeroMouseMove}
+      onMouseLeave={handleHeroMouseLeave}
+      className="relative min-h-screen flex items-center justify-center px-6 pt-24 pb-16 overflow-x-clip"
     >
-      <div className="max-w-4xl mx-auto text-center z-10">
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-          <motion.div className="mb-8 flex justify-center" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.1, type: 'spring' }}>
-            <div className="relative group">
-              <motion.div
-                className="w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center"
-                whileHover={{ scale: 1.05 }}
-              >
-                <Image src="/my image.jpeg" alt="Prince Kumar" width={192} height={192} className="w-full h-full object-cover" priority />
-              </motion.div>
-              <motion.div
-                className="absolute inset-0 rounded-full border-2 border-blue-500"
-                animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0, 0.5] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              />
-            </div>
-          </motion.div>
-          <motion.h2 className="text-xl md:text-2xl font-semibold text-blue-600 dark:text-blue-400 mb-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
-            Hello, I&apos;m
-          </motion.h2>
-          <motion.h1
-            className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent"
-            initial={{ opacity: 0, scale: 0.5 }}
+      {/* Animated Hero Background Layer */}
+      <motion.div
+        aria-hidden="true"
+        style={prefersReducedMotion ? undefined : { y: bgParallaxY }}
+        className="absolute inset-0 overflow-hidden pointer-events-none"
+      >
+        {/* Minimal animated grid with soft radial fade mask */}
+        <div
+          className="absolute -inset-12 opacity-40 dark:opacity-25"
+          style={{
+            WebkitMaskImage:
+              'radial-gradient(ellipse 68% 60% at 50% 48%, black 30%, transparent 78%)',
+            maskImage:
+              'radial-gradient(ellipse 68% 60% at 50% 48%, black 30%, transparent 78%)',
+          }}
+        >
+          <div
+            className="w-full h-full hero-grid-drift"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(99, 102, 241, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(99, 102, 241, 0.16) 1px, transparent 1px)',
+              backgroundSize: '48px 48px',
+            }}
+          />
+        </div>
+
+        {/* Slowly drifting gradient orbs */}
+        <div
+          className="hero-orb-a absolute top-[12%] left-[10%] w-[26rem] h-[26rem] rounded-full blur-3xl opacity-35 dark:opacity-25"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(59, 130, 246, 0.65) 0%, rgba(99, 102, 241, 0.25) 45%, transparent 72%)',
+            willChange: 'transform',
+          }}
+        />
+        <div
+          className="hero-orb-b absolute bottom-[10%] right-[8%] w-[28rem] h-[28rem] rounded-full blur-3xl opacity-30 dark:opacity-25"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(168, 85, 247, 0.6) 0%, rgba(236, 72, 153, 0.25) 45%, transparent 72%)',
+            willChange: 'transform',
+          }}
+        />
+
+        {/* Subtle mouse-following spotlight inside Hero */}
+        {canHoverPointer && !prefersReducedMotion && (
+          <motion.div
+            className="hidden md:block absolute w-[440px] h-[440px] rounded-full"
+            style={{
+              x: smoothGlowX,
+              y: smoothGlowY,
+              willChange: 'transform',
+              background:
+                'radial-gradient(circle, rgba(99, 102, 241, 0.18) 0%, rgba(236, 72, 153, 0.08) 40%, transparent 70%)',
+            }}
+          />
+        )}
+
+        {/* Lightweight deterministic floating particles */}
+        {!prefersReducedMotion &&
+          HERO_PARTICLES.map((p, idx) => (
+            <motion.span
+              key={idx}
+              className="absolute rounded-full bg-blue-500/50 dark:bg-sky-300/60 shadow-[0_0_8px_rgba(99,102,241,0.55)]"
+              style={{
+                left: p.left,
+                top: p.top,
+                width: p.size,
+                height: p.size,
+                willChange: 'transform, opacity',
+              }}
+              animate={{
+                y: [0, -24, 0],
+                x: [0, p.driftX, 0],
+                opacity: [0.2, 0.75, 0.2],
+              }}
+              transition={{
+                duration: p.duration,
+                delay: p.delay,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          ))}
+      </motion.div>
+
+      {/* Foreground Content */}
+      <div className="max-w-4xl mx-auto text-center relative z-10">
+        {/* Profile Image with float, rotating gradient border, glow, and 3D tilt */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { y: avatarParallaxY, scale: avatarScale }
+          }
+          className="mb-8 flex justify-center"
+        >
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.74 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.4, type: 'spring' }}
+            transition={{ duration: 0.85, ease: heroEase }}
           >
-            Prince Kumar
-          </motion.h1>
-          <motion.p className="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-8 max-w-2xl mx-auto" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }}>
-            Crafting elegant solutions with modern technologies. Specialized in full-stack web development and Android applications.
-          </motion.p>
-          <motion.div className="flex gap-4 justify-center flex-wrap" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}>
-            <motion.a href="#projects" className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full font-semibold shadow-lg shadow-blue-500/50" whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
-              View Projects
-            </motion.a>
-            <motion.a href="#contact" className="px-8 py-4 backdrop-blur-lg bg-white/70 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-full font-semibold" whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}>
-              Get in Touch
-            </motion.a>
+            <motion.div
+              animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
+              transition={{
+                duration: 5.5,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              style={{ perspective: 900 }}
+            >
+              <motion.div
+                ref={avatarRef}
+                onMouseMove={handleAvatarMouseMove}
+                onMouseLeave={handleAvatarMouseLeave}
+                style={
+                  prefersReducedMotion
+                    ? undefined
+                    : {
+                        rotateX: smoothRotateX,
+                        rotateY: smoothRotateY,
+                        transformStyle: 'preserve-3d',
+                        willChange: 'transform',
+                      }
+                }
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
+                transition={{ duration: 0.25 }}
+                className="relative group p-[4px] rounded-full"
+              >
+                {/* Soft animated ambient glow behind photo */}
+                <motion.div
+                  aria-hidden="true"
+                  className="absolute -inset-2 rounded-full opacity-55 blur-xl hero-ring-conic hero-ring-spin pointer-events-none"
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { opacity: [0.38, 0.68, 0.38] }
+                  }
+                  transition={{
+                    duration: 4.5,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                  }}
+                />
+
+                {/* Rotating gradient border ring */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full hero-ring-conic hero-ring-spin opacity-85"
+                />
+
+                {/* Shape-aware circular liquid-glass flowing stroke */}
+                {!prefersReducedMotion && (
+                  <LiquidShapeStroke
+                    shape="circle"
+                    strokeWidth={2.2}
+                    inset={-3}
+                    durationSec={5.2}
+                    className="z-20"
+                  />
+                )}
+
+                {/* Actual profile image container */}
+                <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden border-[3px] border-white dark:border-slate-950 shadow-2xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                  <Image
+                    src="/my image.jpeg"
+                    alt="Prince Kumar"
+                    width={192}
+                    height={192}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    priority
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
           </motion.div>
         </motion.div>
+
+        {/* Intro, Name & Description with scroll parallax */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { y: textParallaxY, opacity: textOpacity }
+          }
+        >
+          <motion.h2
+            className="text-xl md:text-2xl font-semibold text-blue-600 dark:text-blue-400 mb-3 tracking-wide flex justify-center"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.18, ease: heroEase }}
+          >
+            {prefersReducedMotion ? (
+              "Hello, I'm"
+            ) : (
+              <LiquidTextStroke
+                text="Hello, I'm"
+                variant="blue"
+                strokeWidth={0.95}
+                durationSec={7.2}
+              />
+            )}
+          </motion.h2>
+
+          <h1
+            aria-label="Prince Kumar"
+            className="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight mb-6 flex flex-wrap justify-center gap-x-4 md:gap-x-5"
+            style={{ perspective: 800 }}
+          >
+            {HERO_NAME_WORDS.map((word, wordIdx) => (
+              <span key={word} className="inline-block overflow-hidden py-1.5" aria-hidden="true">
+                <motion.span
+                  className="inline-block"
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, y: '105%', rotateX: -20 }
+                  }
+                  animate={{ opacity: 1, y: '0%', rotateX: 0 }}
+                  transition={{
+                    duration: 0.78,
+                    delay: 0.34 + wordIdx * 0.14,
+                    ease: heroEase,
+                  }}
+                >
+                  {prefersReducedMotion ? (
+                    <span className="hero-gradient-text">{word}</span>
+                  ) : (
+                    <LiquidTextStroke
+                      text={word}
+                      variant="gradient"
+                      strokeWidth={1.35}
+                      durationSec={6 + wordIdx * 0.8}
+                    />
+                  )}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
+          <p className="text-lg sm:text-xl md:text-2xl text-slate-600 dark:text-slate-300/90 mb-9 max-w-2xl mx-auto leading-relaxed">
+            <motion.span
+              className="block"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.6, ease: heroEase }}
+            >
+              Crafting elegant solutions with modern technologies.
+            </motion.span>
+            <motion.span
+              className="block mt-1"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.74, ease: heroEase }}
+            >
+              Specialized in full-stack web development and Android applications.
+            </motion.span>
+          </p>
+        </motion.div>
+
+        {/* CTA Buttons with animated gradient, glow, border transition & press feedback */}
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { y: ctaParallaxY, opacity: ctaOpacity }
+          }
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.88, ease: heroEase }}
+          className="flex gap-4 justify-center flex-wrap"
+        >
+          <motion.a
+            href="#projects"
+            className="group relative inline-flex items-center justify-center px-8 py-4 rounded-full font-semibold text-white hero-btn-gradient shadow-lg shadow-blue-600/35 hover:shadow-xl hover:shadow-purple-500/45 transition-shadow duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.04, y: -3 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.96, y: 0 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+          >
+            {/* Shape-aware pill liquid-glass stroke tracing rounded corners */}
+            {!prefersReducedMotion && (
+              <LiquidShapeStroke
+                shape="pill"
+                strokeWidth={1.8}
+                inset={0.5}
+                durationSec={4.4}
+                className="z-20"
+              />
+            )}
+            {/* Subtle hover shimmer sweep clipped to pill shape */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 overflow-hidden rounded-full pointer-events-none"
+            >
+              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+            </span>
+            <span className="relative z-10">View Projects</span>
+          </motion.a>
+
+          <motion.a
+            href="#contact"
+            className="group relative inline-flex items-center justify-center px-8 py-4 rounded-full font-semibold text-slate-900 dark:text-slate-100 backdrop-blur-lg bg-white/75 dark:bg-slate-900/65 border border-slate-300/80 dark:border-slate-700/90 hover:border-blue-500/70 dark:hover:border-purple-400/70 hover:bg-white/95 dark:hover:bg-slate-800/80 hover:shadow-lg hover:shadow-blue-500/15 dark:hover:shadow-purple-500/20 transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500"
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.04, y: -3 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.96, y: 0 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+          >
+            {/* Shape-aware pill liquid-glass stroke tracing rounded corners */}
+            {!prefersReducedMotion && (
+              <LiquidShapeStroke
+                shape="pill"
+                strokeWidth={1.6}
+                inset={1}
+                durationSec={5.2}
+                reverse
+                className="z-20"
+              />
+            )}
+            <span className="relative z-10">Get in Touch</span>
+          </motion.a>
+        </motion.div>
       </div>
-    </motion.section>
+    </section>
   );
 };
 
