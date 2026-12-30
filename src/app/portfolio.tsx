@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, useTransform, useMotionValue, useMotionValueEvent, useSpring, AnimatePresence, useReducedMotion, type MotionValue } from 'framer-motion';
 import { Github, Linkedin, Mail, Moon, Sun, Menu, X, Calendar, Code2 } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
@@ -295,6 +295,262 @@ interface ExperienceItem {
   tech?: string[];
 }
 
+// Single Card inside the Sticky Stacked Deck
+const StackedCard = ({
+  item,
+  index,
+  total,
+  progress,
+  isActive,
+}: {
+  item: ExperienceItem;
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  isActive: boolean;
+}) => {
+  const segments = Math.max(total - 1, 1);
+  const step = 1 / segments;
+  const padStart = step * 0.12;
+  const padEnd = step * 0.08;
+
+  const isFirst = index === 0;
+  const isLast = index === total - 1;
+
+  const enterStart = isFirst ? 0 : (index - 1) * step + padStart;
+  const enterEnd = isFirst ? 0 : index * step - padEnd;
+  const enterOpaque = isFirst ? 0 : enterStart + (enterEnd - enterStart) * 0.35;
+  const exitStart = isLast ? 1 : index * step + padStart;
+  const exitEnd = isLast ? 1 : (index + 1) * step - padEnd;
+  const deepEnd = Math.min(1, (index + 2) * step - padEnd);
+
+  const safeDeepEnd = deepEnd <= exitEnd ? exitEnd + 0.001 : deepEnd;
+  const yValues = isFirst
+    ? ['0%', '0%', '-7%', '-13%']
+    : isLast
+      ? ['108%', '108%', '0%', '0%']
+      : ['108%', '108%', '0%', '0%', '-7%', '-13%'];
+
+  const scaleValues = isFirst
+    ? [1, 1, 0.92, 0.85]
+    : isLast
+      ? [0.96, 0.96, 1, 1]
+      : [0.96, 0.96, 1, 1, 0.92, 0.85];
+
+  const rotateXValues = isFirst
+    ? [0, 0, -4, -7]
+    : isLast
+      ? [6, 6, 0, 0]
+      : [6, 6, 0, 0, -4, -7];
+
+  const opacityValues = isFirst
+    ? [1, 1, 0.35, 0]
+    : isLast
+      ? [0, 0, 1, 1, 1]
+      : [0, 0, 1, 1, 1, 0.35, 0];
+
+  const normalizedYRange = isFirst
+    ? [0, exitStart, exitEnd, safeDeepEnd]
+    : isLast
+      ? [0, enterStart, enterEnd, 1]
+      : [0, enterStart, enterEnd, exitStart, exitEnd, safeDeepEnd];
+  const normalizedOpacityRange = isFirst
+    ? [0, exitStart, exitEnd, safeDeepEnd]
+    : isLast
+      ? [0, enterStart, enterOpaque, enterEnd, 1]
+      : [0, enterStart, enterOpaque, enterEnd, exitStart, exitEnd, safeDeepEnd];
+
+  const y = useTransform(progress, normalizedYRange, yValues);
+  const scale = useTransform(progress, normalizedYRange, scaleValues);
+  const rotateX = useTransform(progress, normalizedYRange, rotateXValues);
+  const opacity = useTransform(progress, normalizedOpacityRange, opacityValues);
+
+  return (
+    <motion.div
+      aria-hidden={!isActive}
+      className="col-start-1 row-start-1 w-full"
+      style={{
+        y,
+        scale,
+        rotateX,
+        opacity,
+        zIndex: index + 1,
+        transformOrigin: 'center top',
+        willChange: 'transform, opacity',
+        pointerEvents: isActive ? 'auto' : 'none',
+      }}
+    >
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200/70 dark:border-slate-700/70 shadow-2xl shadow-slate-900/15 dark:shadow-black/50 max-h-[calc(100svh-12rem)] overflow-y-auto">
+        <div className="flex items-center gap-3 mb-3">
+          <Calendar className="w-5 h-5 text-blue-600 flex-shrink-0" />
+          <span className="text-blue-600 dark:text-blue-400 font-semibold">{item.year}</span>
+        </div>
+        <h3 className="text-xl sm:text-2xl font-bold mb-1">{item.title}</h3>
+        <p className="text-slate-600 dark:text-slate-400 font-medium mb-3">{item.company}</p>
+        <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{item.description}</p>
+        {item.bullets && (
+          <ul className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+            {item.bullets.map((bullet) => (
+              <li key={bullet} className="flex items-start gap-2.5 leading-relaxed">
+                <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0" />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {item.tech && (
+          <div className="flex flex-wrap gap-2 mt-5">
+            {item.tech.map((tech) => (
+              <span
+                key={tech}
+                className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 dark:bg-white/10 text-blue-700 dark:text-slate-200 border border-blue-500/20 dark:border-white/15"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+// Reusable Scroll-Driven Stacked Card Deck
+const StackedDeck = ({
+  items,
+  label,
+}: {
+  items: ExperienceItem[];
+  label: string;
+}) => {
+  const prefersReducedMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.4,
+  });
+
+  const segments = Math.max(items.length - 1, 1);
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const nextIdx = Math.min(items.length - 1, Math.max(0, Math.round(latest * segments)));
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  });
+
+  const scrollToCard = (targetIndex: number) => {
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const containerTop = window.scrollY + rect.top;
+    const scrollable = Math.max(0, container.offsetHeight - window.innerHeight);
+    const targetY = containerTop + (targetIndex / segments) * scrollable;
+    window.scrollTo({ top: targetY, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  };
+
+  if (prefersReducedMotion) {
+    return (
+      <div className="space-y-6" aria-label={label}>
+        {items.map((item) => (
+          <div
+            key={`${item.title}-${item.year}`}
+            className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-7 border border-slate-200/70 dark:border-slate-700/70 shadow-xl"
+          >
+            <div className="flex items-center gap-3 mb-3">
+              <Calendar className="w-5 h-5 text-blue-600 flex-shrink-0" />
+              <span className="text-blue-600 dark:text-blue-400 font-semibold">{item.year}</span>
+            </div>
+            <h3 className="text-xl sm:text-2xl font-bold mb-1">{item.title}</h3>
+            <p className="text-slate-600 dark:text-slate-400 font-medium mb-3">{item.company}</p>
+            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{item.description}</p>
+            {item.bullets && (
+              <ul className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                {item.bullets.map((bullet) => (
+                  <li key={bullet} className="flex items-start gap-2.5 leading-relaxed">
+                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0" />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {item.tech && (
+              <div className="flex flex-wrap gap-2 mt-5">
+                {item.tech.map((tech) => (
+                  <span
+                    key={tech}
+                    className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 dark:bg-white/10 text-blue-700 dark:text-slate-200 border border-blue-500/20 dark:border-white/15"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative"
+      style={{ height: `${100 + (items.length - 1) * 78}vh` }}
+      aria-label={label}
+    >
+      <div className="sticky top-0 h-[100svh] flex flex-col justify-center px-1 sm:px-2 pt-16 pb-8 overflow-hidden">
+        {/* Stacked card progress indicators */}
+        <div className="flex items-center justify-center gap-2 mb-6 sm:mb-8">
+          {items.map((item, idx) => {
+            const isCurrent = idx === activeIndex;
+            return (
+              <button
+                key={`${item.title}-${item.year}`}
+                type="button"
+                onClick={() => scrollToCard(idx)}
+                aria-label={`View ${item.title} (${idx + 1} of ${items.length})`}
+                aria-current={isCurrent ? 'step' : undefined}
+                className={`h-2 rounded-full transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 ${
+                  isCurrent
+                    ? 'w-8 bg-gradient-to-r from-blue-600 to-purple-600'
+                    : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-500'
+                }`}
+              />
+            );
+          })}
+          <span className="ml-2 text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            {String(activeIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+          </span>
+        </div>
+
+        {/* Overlapping 3D card deck */}
+        <div
+          className="grid w-full max-w-3xl mx-auto"
+          style={{ perspective: 1400 }}
+        >
+          {items.map((item, idx) => (
+            <StackedCard
+              key={`${item.title}-${item.year}`}
+              item={item}
+              index={idx}
+              total={items.length}
+              progress={smoothProgress}
+              isActive={idx === activeIndex}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // Experience Component
 const Experience = () => {
   const experience: ExperienceItem[] = [
@@ -335,59 +591,10 @@ const Experience = () => {
   return (
     <section id="experience" className="py-20 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
-        <motion.h2 initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: "some" }} className="text-4xl md:text-5xl font-bold mb-16 text-center">
+        <motion.h2 initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, amount: "some" }} className="text-4xl md:text-5xl font-bold mb-8 text-center">
           Experience & <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Education</span>
         </motion.h2>
-        <div className="relative">
-          <div className="absolute left-5 sm:left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-blue-500 to-purple-500" />
-          {experience.map((item, i) => (
-            <motion.div
-              key={`${item.title}-${item.year}`}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: "some" }}
-              transition={{ delay: i * 0.12 }}
-              className="relative pl-14 sm:pl-20 pb-12 last:pb-0"
-            >
-              <motion.div
-                className="absolute left-3 sm:left-6 w-5 h-5 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full border-4 border-white dark:border-slate-950"
-                whileInView={{ scale: [0, 1.2, 1] }}
-                viewport={{ once: true, amount: "some" }}
-              />
-              <motion.div className="backdrop-blur-sm bg-white/75 dark:bg-slate-900/75 rounded-2xl p-5 sm:p-6 border border-slate-200/50 dark:border-slate-800/50 shadow-xl" whileHover={{ x: 10, scale: 1.02 }}>
-                <div className="flex items-center gap-3 mb-3">
-                  <Calendar className="w-5 h-5 text-blue-600 flex-shrink-0" />
-                  <span className="text-blue-600 dark:text-blue-400 font-semibold">{item.year}</span>
-                </div>
-                <h3 className="text-xl font-bold mb-1">{item.title}</h3>
-                <p className="text-slate-600 dark:text-slate-400 font-medium mb-3">{item.company}</p>
-                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{item.description}</p>
-                {item.bullets && (
-                  <ul className="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300">
-                    {item.bullets.map((bullet) => (
-                      <li key={bullet} className="flex items-start gap-2.5 leading-relaxed">
-                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-blue-500 flex-shrink-0" />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {item.tech && (
-                  <div className="flex flex-wrap gap-2 mt-5">
-                    {item.tech.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 dark:bg-white/10 text-blue-700 dark:text-slate-200 border border-blue-500/20 dark:border-white/15"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </motion.div>
-            </motion.div>
-          ))}
-        </div>
+        <StackedDeck items={experience} label="Experience and Education timeline cards" />
       </div>
     </section>
   );
