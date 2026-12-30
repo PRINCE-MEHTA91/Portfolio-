@@ -19,7 +19,7 @@ const Footer = () => (
                     {[
                         { icon: Github, href: 'https://github.com/PRINCE-MEHTA91' },
                         { icon: Linkedin, href: 'https://www.linkedin.com/in/prince-kumar001?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app' },
-                        { icon: Mail, href: 'mailto:princekumar01zc@gmail.com' },
+                        { icon: Mail, href: 'mailto:mehtaprince.dev@gmail.com' },
                     ].map(({ icon: Icon, href }, i) => (
                         <motion.a
                             key={i}

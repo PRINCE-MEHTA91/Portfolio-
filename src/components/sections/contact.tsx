@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Smartphone, Github, Linkedin, Send, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Mail, Smartphone, Github, Linkedin, Code2, Send, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import emailjs from "@emailjs/browser";
 
 const EMAILJS_SERVICE_ID  = "service_3bi9afp";
@@ -100,10 +100,11 @@ const Contact = () => {
                         <h3 className="text-2xl font-bold mb-6">Let&apos;s Connect</h3>
                         <div className="space-y-4">
                             {[
-                                { icon: Mail,       label: "Email",    value: "princekumar01zc@gmail.com",        href: "mailto:princekumar01zc@gmail.com",        gradient: "from-blue-600 to-purple-600" },
+                                { icon: Mail,       label: "Email",    value: "mehtaprince.dev@gmail.com",        href: "mailto:mehtaprince.dev@gmail.com",        gradient: "from-blue-600 to-purple-600" },
                                 { icon: Smartphone, label: "Phone",    value: "+91 9142066384",                    href: "tel:+919142066384",                       gradient: "from-green-500 to-emerald-500" },
                                 { icon: Github,     label: "GitHub",   value: "github.com/PRINCE-MEHTA91",        href: "https://github.com/PRINCE-MEHTA91",       gradient: "from-gray-700 to-gray-900" },
                                 { icon: Linkedin,   label: "LinkedIn", value: "linkedin.com/in/prince-kumar001", href: "https://www.linkedin.com/in/prince-kumar001?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app", gradient: "from-blue-600 to-blue-700" },
+                                { icon: Code2,      label: "Codolio",  value: "codolio.com/profile/Princemehta", href: "https://codolio.com/profile/Princemehta", gradient: "from-orange-500 to-amber-500" },
                             ].map(({ icon: Icon, label, value, href, gradient }) => (
                                 <motion.a
                                     key={label}

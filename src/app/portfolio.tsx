@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { Github, Linkedin, Mail, Moon, Sun, Menu, X, Calendar } from 'lucide-react';
+import { Github, Linkedin, Mail, Moon, Sun, Menu, X, Calendar, Code2 } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import Skills from '../components/sections/skills';
@@ -11,6 +11,7 @@ import ProjectsSection from '../components/sections/projects';
 import Contact from '../components/sections/contact';
 
 const NAV_ITEMS = ['About', 'Skills', 'LeetCode', 'Projects', 'Experience', 'Resume', 'Contact'] as const;
+const CODOLIO_URL = 'https://codolio.com/profile/Princemehta';
 
 const Portfolio = () => {
   const { resolvedTheme, setTheme } = useTheme();
@@ -98,7 +99,7 @@ const Navigation = ({ theme, toggleTheme }: { theme: string; toggleTheme: () => 
           <span>P</span>
         </motion.a>
         <div className="flex items-center gap-3 md:gap-6">
-          <div className="hidden md:flex gap-6">
+          <div className="hidden md:flex items-center gap-4 lg:gap-6">
             {NAV_ITEMS.map((item) => (
               <motion.a
                 key={item}
@@ -109,6 +110,16 @@ const Navigation = ({ theme, toggleTheme }: { theme: string; toggleTheme: () => 
                 {item}
               </motion.a>
             ))}
+            <motion.a
+              href={CODOLIO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 rounded"
+              whileHover={{ y: -2 }}
+            >
+              <Code2 className="w-4 h-4" aria-hidden="true" />
+              <span>Codolio</span>
+            </motion.a>
           </div>
           <motion.button
             type="button"
@@ -161,6 +172,16 @@ const Navigation = ({ theme, toggleTheme }: { theme: string; toggleTheme: () => 
                   {item}
                 </a>
               ))}
+              <a
+                href={CODOLIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="inline-flex items-center gap-2 py-2 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-blue-400 rounded"
+              >
+                <Code2 className="w-4 h-4" aria-hidden="true" />
+                <span>Codolio</span>
+              </a>
             </div>
           </motion.div>
         )}
@@ -390,7 +411,7 @@ const Footer = () => (
           {[
             { label: 'GitHub', icon: Github, href: 'https://github.com/PRINCE-MEHTA91' },
             { label: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/prince-kumar001?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app' },
-            { label: 'Email', icon: Mail, href: 'mailto:princekumar01zc@gmail.com' },
+            { label: 'Email', icon: Mail, href: 'mailto:mehtaprince.dev@gmail.com' },
           ].map(({ label, icon: Icon, href }) => (
             <motion.a
               key={label}

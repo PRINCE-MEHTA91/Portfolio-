@@ -210,42 +210,11 @@ const Skills = () => {
           </p>
         </motion.div>
 
-        {/* Neural Network Canvas Container */}
-        <div
-          onClick={clearSelection}
-          className="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/20 dark:border-white/10"
-          style={{
-            background:
-              "linear-gradient(145deg, #0b1020 0%, #12182d 50%, #0d1324 100%)",
-          }}
-        >
-          {/* Subtle neural dot-grid background */}
-          <div
-            className="absolute inset-0 pointer-events-none opacity-40"
-            style={{
-              backgroundImage:
-                "radial-gradient(circle, rgba(148, 163, 184, 0.2) 1px, transparent 1px)",
-              backgroundSize: "26px 26px",
-            }}
-          />
-          <div
-            className="absolute -top-28 -left-28 w-80 h-80 rounded-full pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, transparent 70%)",
-            }}
-          />
-          <div
-            className="absolute -bottom-28 -right-28 w-80 h-80 rounded-full pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(circle, rgba(147, 51, 234, 0.14) 0%, transparent 70%)",
-            }}
-          />
-
+        {/* Borderless Neural Network Canvas */}
+        <div onClick={clearSelection} className="relative">
           {/* Top Bar: Layer Filter Pills */}
-          <div className="relative z-20 px-4 sm:px-6 pt-5 pb-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="relative z-20 px-4 sm:px-6 pt-2 pb-4 flex flex-wrap items-center justify-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               {NEURAL_LAYERS.map((layer) => {
                 const isSelectedLayer = activeLayerId === layer.id;
                 return (
@@ -255,8 +224,8 @@ const Skills = () => {
                     onClick={(e) => handleLayerToggle(layer.id, e)}
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                       isSelectedLayer
-                        ? "bg-white/15 border-white/40 text-white shadow-sm"
-                        : "bg-white/[0.04] border-white/10 text-slate-300 hover:bg-white/10 hover:text-white"
+                        ? "bg-slate-900/10 dark:bg-white/15 border-slate-900/30 dark:border-white/40 text-slate-900 dark:text-white shadow-sm"
+                        : "bg-slate-900/[0.04] dark:bg-white/[0.04] border-slate-900/10 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:bg-slate-900/10 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
                     <span
@@ -284,7 +253,7 @@ const Skills = () => {
                   e.stopPropagation();
                   clearSelection();
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/10 border border-white/20 text-white hover:bg-white/20 transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900/10 dark:bg-white/10 border border-slate-900/20 dark:border-white/20 text-slate-900 dark:text-white hover:bg-slate-900/20 dark:hover:bg-white/20 transition-colors"
               >
                 <X className="w-3.5 h-3.5" /> Reset
               </button>
@@ -468,14 +437,14 @@ const Skills = () => {
                                     ? `0 0 24px ${layer.accentHex}`
                                     : layer.glowStyle,
                               }}
-                              className={`relative flex items-center justify-center rounded-full border bg-gradient-to-br ${layer.bgGradient} ${layer.ringClass} transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                              className={`relative flex items-center justify-center rounded-full border bg-gradient-to-br ${layer.bgGradient} ${layer.ringClass} transition-transform duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 dark:focus-visible:ring-white/60 ${
                                 isDenseLayer
                                   ? "w-11 h-11 sm:w-12 sm:h-12 lg:w-10 lg:h-10 xl:w-11 xl:h-11"
                                   : "w-12 h-12 sm:w-14 sm:h-14 lg:w-12 lg:h-12 xl:w-14 xl:h-14"
                               } ${
                                 isDirectFocus || isSelected
-                                  ? "ring-2 ring-white/80 bg-slate-900"
-                                  : "bg-slate-950/90"
+                                  ? "ring-2 ring-slate-900/60 dark:ring-white/80 bg-white dark:bg-slate-900"
+                                  : "bg-white/80 dark:bg-slate-950/90"
                               }`}
                             >
                               {/* Subtle inner ring (pulses only when focused/selected) */}
@@ -524,8 +493,8 @@ const Skills = () => {
                                   : "text-[11px] sm:text-xs"
                               } ${
                                 isDirectFocus
-                                  ? "text-white font-semibold"
-                                  : "text-slate-300"
+                                  ? "text-slate-900 dark:text-white font-semibold"
+                                  : "text-slate-700 dark:text-slate-300"
                               }`}
                             >
                               {node.name}
@@ -543,7 +512,7 @@ const Skills = () => {
           {/* Bottom Interactive Inspector Strip */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative z-20 px-4 sm:px-6 py-4 border-t border-white/10 bg-black/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="relative z-20 px-4 sm:px-6 pt-2 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             {activeNodeInfo ? (
               <>
@@ -555,7 +524,7 @@ const Skills = () => {
                       boxShadow: `0 0 10px ${activeNodeInfo.layer.accentHex}`,
                     }}
                   />
-                  <span className="text-sm font-bold text-white">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
                     {activeNodeInfo.name}
                   </span>
                   <span
@@ -566,7 +535,7 @@ const Skills = () => {
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs text-slate-400 mr-1">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">
                     Connected:
                   </span>
                   {activeNodeConnections.map((neighbor) => (
@@ -574,7 +543,7 @@ const Skills = () => {
                       key={neighbor.id}
                       type="button"
                       onClick={() => setSelectedNodeId(neighbor.id)}
-                      className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition-colors"
+                      className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/5 hover:bg-slate-900/10 dark:bg-white/10 dark:hover:bg-white/20 border border-slate-900/10 dark:border-white/15 text-slate-700 dark:text-slate-200 transition-colors"
                     >
                       {neighbor.name}
                     </button>
@@ -582,13 +551,13 @@ const Skills = () => {
                 </div>
               </>
             ) : (
-              <div className="flex flex-wrap items-center justify-between w-full gap-2 text-xs text-slate-400">
+              <div className="flex flex-wrap items-center justify-between w-full gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <span className="inline-flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                  <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0" />
                   Hover or tap any skill node to trace its neural connections
                   across layers.
                 </span>
-                <span className="text-slate-300 font-medium">
+                <span className="text-slate-700 dark:text-slate-300 font-medium">
                   6 Layers • 40 Skill Nodes • {NEURAL_EDGES.length} Synapses
                 </span>
               </div>
